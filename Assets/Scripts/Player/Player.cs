@@ -3,12 +3,12 @@ using DG.Tweening;
 
 public class Player : MonoBehaviour
 {
-    public Rigidbody2D rb;
+    public Rigidbody2D myRigibody;
 
     [Header("Moving setup")]
     public float speed;
     public float speedRun;
-    private float _currentSpeed;
+    
     public Vector2 friction = new Vector2(.1f, 0);
     public float forceJump = 15f;
 
@@ -17,6 +17,15 @@ public class Player : MonoBehaviour
     public float jumpScaleX = 0.7f;
     public float animationDuration = .3f;
     public Ease ease = Ease.OutBack;
+
+
+    [Header("Animation Player")]
+    public string boolRun = "Run";
+    public Animator animator;
+    public float playerSwipeDuration = .1f;
+
+    private float _currentSpeed;
+
 
     private void Update()
     {
@@ -27,33 +36,49 @@ public class Player : MonoBehaviour
     private void HandleMovement()
     {
         //Movimentação de corrida
-        if (Input.GetKey(KeyCode.LeftShift))
+        if (Input.GetKey(KeyCode.LeftControl))
         {
             _currentSpeed = speedRun;
+            animator.speed = 2;
         }
         else
         {
             _currentSpeed = speed;
+            animator.speed = 1;
         }
 
         //Movimentação do personagem
         if (Input.GetKey(KeyCode.A))
         {
-            rb.linearVelocity = new Vector2(-_currentSpeed, rb.linearVelocity.y);
+            myRigibody.linearVelocity = new Vector2(-_currentSpeed, myRigibody.linearVelocity.y);
+            if(myRigibody.transform.localScale.x != -1)
+            {
+                myRigibody.transform.DOScaleX(-1, playerSwipeDuration);
+            }
+            animator.SetBool(boolRun, true);
         }
         else if (Input.GetKey(KeyCode.D))
         {
-            rb.linearVelocity = new Vector2(_currentSpeed, rb.linearVelocity.y);
+            myRigibody.linearVelocity = new Vector2(_currentSpeed, myRigibody.linearVelocity.y);
+            if (myRigibody.transform.localScale.x != 1)
+            {
+                myRigibody.transform.DOScaleX(1, playerSwipeDuration);
+            }
+            animator.SetBool(boolRun, true);
+        }
+        else
+        {
+            animator.SetBool(boolRun, false);
         }
 
         //Aplicação da fricção no jogo
-        if(rb.linearVelocity.x > 0)
+        if(myRigibody.linearVelocity.x > 0)
         {
-            rb.linearVelocity += friction;
+            myRigibody.linearVelocity += friction;
         }
-        else if (rb.linearVelocity.x < 0)
+        else if (myRigibody.linearVelocity.x < 0)
         {
-            rb.linearVelocity -= friction;
+            myRigibody.linearVelocity -= friction;
         }
     }
 
@@ -62,16 +87,16 @@ public class Player : MonoBehaviour
         //Pulo do personagem
         if (Input.GetKeyDown(KeyCode.Space))
         {
-            rb.linearVelocity = Vector2.up * forceJump;
-            rb.transform.localScale = Vector2.one;
-            DOTween.Kill(rb.transform);
+            myRigibody.linearVelocity = Vector2.up * forceJump;
+            myRigibody.transform.localScale = Vector2.one;
+            DOTween.Kill(myRigibody.transform);
             HandleScaleJump();
         }
     }
 
     private void HandleScaleJump()  
     {
-        rb.transform.DOScaleY(jumpScaleY, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
-        rb.transform.DOScaleX(jumpScaleX, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
+        myRigibody.transform.DOScaleY(jumpScaleY, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
+        myRigibody.transform.DOScaleX(jumpScaleX, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
     }
 }
