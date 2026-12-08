@@ -4,16 +4,21 @@ public class HealthBase : MonoBehaviour
 {
     [Header("Health config")]
     public int startLife = 10;
+    public bool destroyOnKill = false;
+    public float delayToKill = 0f;
+
+
     private int _currentLife;
     private bool _isDead;
-
-    public bool destroyOnKill = false;
-
-    public float delayToKill = 0f;
+    [SerializeField] private FlashColor _flashColor;
 
     private void Awake()
     {
         Init();
+        if(_flashColor == null)
+        {
+            _flashColor = GetComponent<FlashColor>();
+        }
     }
 
     private void Init()
@@ -31,6 +36,11 @@ public class HealthBase : MonoBehaviour
         if(_currentLife <= 0 )
         {
             Kill();
+        }
+
+        if(_flashColor != null)
+        {
+            _flashColor.Flash();
         }
     }
 

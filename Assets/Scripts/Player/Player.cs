@@ -48,7 +48,7 @@ public class Player : MonoBehaviour
         }
 
         //Movimentação do personagem
-        if (Input.GetKey(KeyCode.A))
+        if (Input.GetKey(KeyCode.LeftArrow))
         {
             myRigibody.linearVelocity = new Vector2(-_currentSpeed, myRigibody.linearVelocity.y);
             if(myRigibody.transform.localScale.x != -1)
@@ -57,7 +57,7 @@ public class Player : MonoBehaviour
             }
             animator.SetBool(boolRun, true);
         }
-        else if (Input.GetKey(KeyCode.D))
+        else if (Input.GetKey(KeyCode.RightArrow))
         {
             myRigibody.linearVelocity = new Vector2(_currentSpeed, myRigibody.linearVelocity.y);
             if (myRigibody.transform.localScale.x != 1)
