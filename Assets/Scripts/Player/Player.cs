@@ -4,6 +4,7 @@ using DG.Tweening;
 public class Player : MonoBehaviour
 {
     public Rigidbody2D myRigibody;
+    public HealthBase healthBase;
 
     [Header("Moving setup")]
     public float speed;
@@ -21,11 +22,28 @@ public class Player : MonoBehaviour
 
     [Header("Animation Player")]
     public string boolRun = "Run";
+    public string triggerDeath = "Death";
     public Animator animator;
     public float playerSwipeDuration = .1f;
 
     private float _currentSpeed;
+    private bool _isRunning = false;
 
+    
+
+    private void Awake()
+    {
+        if(healthBase != null)
+        {
+            healthBase.OnKill += OnPlayerKill;
+        }
+    }
+
+    private void OnPlayerKill()
+    {
+        healthBase.OnKill -= OnPlayerKill;
+        animator.SetTrigger(triggerDeath);
+    }
 
     private void Update()
     {
@@ -89,7 +107,9 @@ public class Player : MonoBehaviour
         {
             myRigibody.linearVelocity = Vector2.up * forceJump;
             myRigibody.transform.localScale = Vector2.one;
+
             DOTween.Kill(myRigibody.transform);
+
             HandleScaleJump();
         }
     }
@@ -98,5 +118,10 @@ public class Player : MonoBehaviour
     {
         myRigibody.transform.DOScaleY(jumpScaleY, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
         myRigibody.transform.DOScaleX(jumpScaleX, animationDuration).SetLoops(2, LoopType.Yoyo).SetEase(ease);
+    }
+
+    public void DestroyMe()
+    {
+        Destroy(gameObject);
     }
 }
